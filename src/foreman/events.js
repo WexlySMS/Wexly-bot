@@ -6,7 +6,7 @@
 // No personal data: sid is a random per-tab id made in the browser, and only
 // names on the list below are stored. Always answers 204 so the page never waits.
 
-const NAMES = new Set(['view', 'scroll25', 'scroll50', 'scroll75', 'scroll100', 'form_seen', 'form_focus', 'phone_sent', 'details_sent', 'checkout', 'chat_shown', 'chat_open', 'cta', 'faq', 'stay30'])
+const NAMES = new Set(['view', 'scroll25', 'scroll50', 'scroll75', 'scroll100', 'form_seen', 'form_focus', 'phone_sent', 'details_sent', 'checkout', 'chat_shown', 'chat_open', 'cta', 'faq', 'stay30', 'hero_focus', 'hero_sent'])
 const PER_IP = { max: 120, windowMs: 60 * 60 * 1000 }
 const hits = new Map()
 let client = null
