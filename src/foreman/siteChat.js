@@ -77,6 +77,20 @@ function clean(messages) {
   return out.length && out[out.length - 1].role === 'user' ? out : null
 }
 
+// Each question and answer is saved so the owner can read what visitors ask.
+// Best effort: a failed save never touches the chat itself.
+let store = null
+const db = () => store || (store = require('@supabase/supabase-js').createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } }))
+function save(sid, messages, reply) {
+  try {
+    const id = String(sid == null ? '' : sid).replace(/[^\w\-]/g, '').slice(0, 24) || null
+    const q = messages[messages.length - 1].content.slice(0, 2000)
+    const turn = messages.filter(m => m.role === 'user').length
+    db().from('foreman_chats').insert({ sid: id, turn, q, a: (reply || '').slice(0, 2000) })
+      .then(({ error }) => { if (error) console.error('[Foreman chat log]', error.message) }, err => console.error('[Foreman chat log]', err.message))
+  } catch (err) { console.error('[Foreman chat log]', err.message) }
+}
+
 let client
 async function handler(req, res) {
   try {
@@ -92,6 +106,7 @@ async function handler(req, res) {
     })
     const reply = (r.content || []).filter(b => b.type === 'text').map(b => b.text).join(' ').trim()
     res.json({ reply: reply || 'Sorry, I lost that. Ask me again?' })
+    save(req.body?.sid, messages, reply)
   } catch (err) {
     console.error('[Foreman chat]', err.message)
     res.status(502).json({ error: 'unavailable' })
